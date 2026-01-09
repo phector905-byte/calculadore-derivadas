@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Derivadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(-45deg,#3a7bd5,#00d2ff,#6a11cb,#2575fc);
+    background-size:400% 400%;
+    animation:gradient 12s ease infinite;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+@keyframes gradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+.container{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:450px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+h2{text-align:center;color:#2168f1;}
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin-bottom:10px;
+}
+.keypad{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+}
+button{
+    padding:12px;
+    font-size:15px;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+    background:#2168f1;
+    color:white;
+    font-weight:bold;
+}
+button:hover{background:#133e88;}
+.func{background:#4caf50;}
+.op{background:#ff9800;}
+.var{background:#9c27b0;}
+#resultado,#procedimiento{
+    margin-top:15px;
+    padding:10px;
+    background:#eef3ff;
+    border-left:5px solid #2168f1;
+    border-radius:10px;
+}
+#procedimiento{display:none;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Calculadora de Derivadas</h2>
+
+<input id="entrada" placeholder="Ej: f(x) = 12x^2 / 56x">
+
+<div class="keypad">
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button class="op" onclick="add('+')">+</button>
+
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button class="op" onclick="add('-')">−</button>
+
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button class="op" onclick="add('*')">×</button>
+
+    <button onclick="add('0')">0</button>
+    <button class="var" onclick="add('x')">x</button>
+    <button class="op" onclick="add('^')">^</button>
+    <button class="op" onclick="add('/')">÷</button>
+
+    <button class="func" onclick="add('sqrt(')">√</button>
+    <button class="func" onclick="add('ln(')">ln</button>
+    <button class="func" onclick="add('log(')">log</button>
+    <button onclick="add(')')">)</button>
+
+    <button class="func" onclick="add('sin(')">sen</button>
+    <button class="func" onclick="add('cos(')">cos</button>
+    <button class="func" onclick="add('tan(')">tan</button>
+    <button onclick="borrar()">⌫</button>
+</div>
+
+<button style="margin-top:10px" onclick="calcular()">Calcular derivada</button>
+<button onclick="mostrar()">Ver procedimiento</button>
+
+<div id="resultado"></div>
+<div id="procedimiento"></div>
+
+</div>
+
+<script>
+function add(v){
+    document.getElementById("entrada").value += v;
+}
+
+function borrar(){
+    let e = document.getElementById("entrada");
+    e.value = e.value.slice(0,-1);
+}
+
+function mostrar(){
+    let p = document.getElementById("procedimiento");
+    p.style.display = (p.style.display === "none") ? "block" : "none";
+}
+
+function calcular(){
+    let input = document.getElementById("entrada").value;
+
+    // Quitar espacios
+    input = input.replace(/\s+/g,'');
+
+    // Extraer variable (f(x)=...)
+    let varMatch = input.match(/\((.)\)/);
+    let variable = varMatch ? varMatch[1] : 'x';
+
+    // Quitar f(x)= o cualquier cosa antes del =
+    if(input.includes('=')){
+        input = input.split('=')[1];
+    }
+
+    let r = document.getElementById("resultado");
+    let p = document.getElementById("procedimiento");
+
+    try{
+        let derivada = math.derivative(input, variable).toString();
+
+        r.innerHTML = `<b>Derivada:</b><br>${derivada}`;
+        p.innerHTML = `
+        <ul>
+            <li>Función original: ${input}</li>
+            <li>Variable detectada: ${variable}</li>
+            <li>Se aplican las reglas de derivación</li>
+            <li>Si es compuesta, se usa regla de la cadena</li>
+            <li><b>Resultado:</b> ${derivada}</li>
+        </ul>`;
+    }catch{
+        r.innerHTML="Error en la función.";
+        p.innerHTML="";
+    }
+}
+</script>
+
+</body>
+</html>
